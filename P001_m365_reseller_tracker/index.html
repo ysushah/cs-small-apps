@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M365 GST Partner Reseller Profit Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Password Lock Overlay -->
+    <div id="password-screen" class="password-overlay-screen">
+        <div class="password-card">
+            <div class="lock-icon-container">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h2>Security Portal</h2>
+            <p>Please enter password to access M365 Reseller Dashboard</p>
+            <form id="password-form" style="display: flex; flex-direction: column; width: 100%; gap: 16px;">
+                <div class="form-group" style="text-align: left;">
+                    <input type="password" id="app-password-input" placeholder="Enter Access Password" required autofocus>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; height: 42px;">Unlock Dashboard</button>
+                <div id="password-error" class="password-error-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mobile Header Bar -->
+    <header class="mobile-header">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+        <div class="mobile-logo">
+            <div class="logo-icon logo-icon-sm">M</div>
+            <span class="mobile-logo-text">M365 Reseller</span>
+        </div>
+        <div style="width: 40px;"></div> <!-- Spacer for symmetry -->
+    </header>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="logo-icon">M</div>
+                    <div>
+                        <h2 class="logo-text">M365 Reseller</h2>
+                        <span class="logo-subtext">GST Partner Ledger</span>
+                    </div>
+                </div>
+                <button class="mobile-close-sidebar" id="mobile-close-sidebar" aria-label="Close navigation menu">&times;</button>
+            </div>
+            
+            <nav style="flex-grow: 1;">
+                <ul class="nav-links">
+                    <li>
+                        <a href="#" class="nav-item active" data-tab="dashboard">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z" />
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="order-book">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            <span>Order Book</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="line-items">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                            </svg>
+                            <span>Product Line Items</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="gst-ledger">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l2-2 4 4m0-7l-3-3-3 3m2 8h.01M5.636 18.364a9 9 0 1112.728 0A9 9 0 015.636 18.364z" />
+                            </svg>
+                            <span>GST Credit Ledger</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="tds-ledger">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>TDS Ledger</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="settlement">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            <span>Partner Settlement</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="our-profit">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                            </svg>
+                            <span>Our Profit Report</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="partner-profit">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>Partner Profit Report</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="monthly-recon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>Monthly Recon</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-tab="instructions">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Instructions & Backup</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" id="nav-logout" style="margin-top: 12px; border-color: rgba(239, 68, 68, 0.15); color: var(--danger);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>v2.5 (Fully Automated)</p>
+                <p>M365 Reseller Tracker</p>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            
+            <!-- Dashboard Tab Panel -->
+            <div id="dashboard-panel" class="tab-panel active">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>Financial Dashboard</h1>
+                        <p>Summary of GST reseller flows and profit metrics</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="btn-add-order">+ Add Order</button>
+                    </div>
+                </header>
+
+                <!-- Dashboard Alerts Container -->
+                <div id="dashboard-alerts-container" class="alerts-container"></div>
+
+                <!-- Key Metrics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card stat-primary">
+                        <div class="stat-header">
+                            <span>TOTAL SALES (BASE)</span>
+                            <div class="stat-icon">₹</div>
+                        </div>
+                        <div class="stat-value" id="dash-total-sales-base">₹0.00</div>
+                        <div class="stat-footer">Taxable value excl. GST</div>
+                    </div>
+                    <div class="stat-card stat-primary">
+                        <div class="stat-header">
+                            <span>TOTAL SALES (INVOICED)</span>
+                            <div class="stat-icon">₹</div>
+                        </div>
+                        <div class="stat-value" id="dash-total-sales">₹0.00</div>
+                        <div class="stat-footer">Including GST inputs</div>
+                    </div>
+                    <div class="stat-card stat-success">
+                        <div class="stat-header">
+                            <span>GROSS PROFIT (OURS)</span>
+                            <div class="stat-icon">✓</div>
+                        </div>
+                        <div class="stat-value" id="dash-gross-profit">₹0.00</div>
+                        <div class="stat-footer">Direct reseller margins</div>
+                    </div>
+                    <div class="stat-card stat-info">
+                        <div class="stat-header">
+                            <span>IMMEDIATE DAY-1 CASH EXPECTED</span>
+                            <div class="stat-icon">⚡</div>
+                        </div>
+                        <div class="stat-value" id="dash-immediate-profit">₹0.00</div>
+                        <div class="stat-footer">Gross Profit - TDS - GST Hold</div>
+                    </div>
+                    <div class="stat-card stat-info">
+                        <div class="stat-header">
+                            <span>REALIZED CASH SO FAR</span>
+                            <div class="stat-icon">⚓</div>
+                        </div>
+                        <div class="stat-value" id="dash-realized-profit">₹0.00</div>
+                        <div class="stat-footer">Initial payouts + realized recoveries</div>
+                    </div>
+                    <div class="stat-card stat-warning">
+                        <div class="stat-header">
+                            <span>PENDING GST RECOVERY</span>
+                            <div class="stat-icon">⚲</div>
+                        </div>
+                        <div class="stat-value" id="dash-pending-gst">₹0.00</div>
+                        <div class="stat-footer">Locked in partner credit ledger</div>
+                    </div>
+                    <div class="stat-card stat-success">
+                        <div class="stat-header">
+                            <span>AVAILABLE GST CREDITS (PARTNER)</span>
+                            <div class="stat-icon">💳</div>
+                        </div>
+                        <div class="stat-value" id="dash-available-gst-credits">₹0.00</div>
+                        <div class="stat-footer">Realized ITC sitting with partner</div>
+                    </div>
+                    <div class="stat-card stat-warning">
+                        <div class="stat-header">
+                            <span>PENDING TDS RECOVERY</span>
+                            <div class="stat-icon">⚠</div>
+                        </div>
+                        <div class="stat-value" id="dash-pending-tds">₹0.00</div>
+                        <div class="stat-footer">ITR return status next FY</div>
+                    </div>
+                    <div class="stat-card stat-danger">
+                        <div class="stat-header">
+                            <span>TOTAL RECEIVABLE (PARTNER)</span>
+                            <div class="stat-icon">⇄</div>
+                        </div>
+                        <div class="stat-value" id="dash-total-receivable">₹0.00</div>
+                        <div class="stat-footer">Outstanding partner margin settle</div>
+                    </div>
+                    <div class="stat-card stat-success">
+                        <div class="stat-header">
+                            <span>PARTNER OPERATIONAL PROFIT</span>
+                            <div class="stat-icon">📈</div>
+                        </div>
+                        <div class="stat-value" id="dash-total-partner-margin">₹0.00</div>
+                        <div class="stat-footer">GST partner direct margin</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-details">
+                    <!-- Recent Orders Table -->
+                    <div class="panel-card">
+                        <h3 class="panel-title">Recent Transactions</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Total Invoiced</th>
+                                        <th>Our Margin</th>
+                                        <th>Payment Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-recent-orders-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Side workflow info -->
+                    <div class="panel-card">
+                        <h3 class="panel-title" style="color: var(--accent-gold);">Operation Flow</h3>
+                        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                            <p style="margin-bottom: 8px;"><strong>1. Create Order:</strong> Enter Customer details and Line Items.</p>
+                            <p style="margin-bottom: 8px;"><strong>2. Calculations:</strong> Values, TDS (10%), GST Hold (Vendor GST) are calculated instantly.</p>
+                            <p style="margin-bottom: 8px;"><strong>3. Realization:</strong> As GST Partner files return and shares credits, log them to unlock profit state.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Book Tab Panel -->
+            <div id="order-book-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>Master Order Book</h1>
+                        <p>Comprehensive transaction log. Direct edits update settlement sheets automatically.</p>
+                    </div>
+                </header>
+
+                <div class="toolbar">
+                    <input type="text" id="order-search" class="search-input" placeholder="Search customer, Order ID, products...">
+                    <div class="filter-group">
+                        <input type="text" id="print-partner-name" class="search-input" placeholder="GST Partner Name (e.g., MMAL)" style="min-width: 220px;">
+                        <select id="order-filter-status">
+                            <option value="all">All Payment Statuses</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                        <button class="btn btn-secondary" id="btn-print-selected-us" onclick="printSelectedOrders('internal')">🖨 Print Selected (Us)</button>
+                        <button class="btn btn-primary" id="btn-print-selected-partner" onclick="printSelectedOrders('partner')">🖨 Print Selected (Partner)</button>
+                        <button class="btn btn-secondary" id="btn-email-selected" onclick="generateEmailForSelected()" style="border-color: rgba(99, 102, 241, 0.3); color: #818cf8;">📧 Email Copy</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="select-all-orders" onchange="toggleSelectAllOrders(this)" style="cursor: pointer;"></th>
+                                <th>Actions</th>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th>Customer Name</th>
+                                <th>Category</th>
+                                <th>Sale Base</th>
+                                <th>Customer GST</th>
+                                <th>Invoice Total</th>
+                                <th>Vendor Base</th>
+                                <th>Vendor GST</th>
+                                <th>Vendor Total</th>
+                                <th>Gross Profit</th>
+                                <th>TDS (10%)</th>
+                                <th>GST Hold</th>
+                                <th>Immediate Realized</th>
+                                <th>Future Recovery</th>
+                                <th>Payment</th>
+                                <th>Settlement</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="order-book-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Product Line Items Tab Panel -->
+            <div id="line-items-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>Product & Service Line Items</h1>
+                        <p>Detailed margin rollup for each component within orders.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer Name</th>
+                                <th>Product/Service</th>
+                                <th>Qty</th>
+                                <th>Customer Sell (Base)</th>
+                                <th>Customer GST (18%)</th>
+                                <th>Partner Price (Our Cost)</th>
+                                <th>Vendor Price</th>
+                                <th>Vendor GST (18%)</th>
+                                <th>Our Profit</th>
+                                <th>Partner Profit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="line-items-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- GST Credit Ledger Tab Panel -->
+            <div id="gst-ledger-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>GST Credit Ledger</h1>
+                        <p>Tracking of input tax credit (ITC) return month and settlement date from partner.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Customer GST (Output)</th>
+                                <th>Vendor GST (Setoff)</th>
+                                <th>Net GST Credit (Utilizable)</th>
+                                <th>Return Month</th>
+                                <th>Credit Realized Date</th>
+                                <th>GST Payout/Utilized</th>
+                                <th>Remaining GST Balance</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gst-ledger-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TDS Ledger Tab Panel -->
+            <div id="tds-ledger-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>TDS Ledger</h1>
+                        <p>Recoverable TDS amounts (10% customer side deductions) by Financial Year.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>TDS Deducted</th>
+                                <th>Financial Year</th>
+                                <th>Form 26AS/AIS Match</th>
+                                <th>Recovered Amount</th>
+                                <th>Pending TDS Recovery</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tds-ledger-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- GST Partner Settlement Tab Panel -->
+            <div id="settlement-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>GST Partner Settlement & Reconciliation</h1>
+                        <p>Track cashflow payments received directly from partner vs outstanding margins.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Actions</th>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Our Gross Profit</th>
+                                <th>Initial Payout Received</th>
+                                <th>GST Recovery Received</th>
+                                <th>TDS Share Received</th>
+                                <th>Total Received Till Date</th>
+                                <th>Remaining Pending</th>
+                                <th>Reconciliation Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="settlement-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Our Profit Report Tab Panel -->
+            <div id="our-profit-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>Our Profit & Loss Statement</h1>
+                        <p>Summary of realized profit stage versus locked ledger claims.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Gross Profit</th>
+                                <th>Realized Cash Profit</th>
+                                <th>Locked in Ledger</th>
+                                <th>Unsettled Payouts</th>
+                                <th>Net Profit (Total Claim)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="our-profit-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- GST Partner Profit Report Tab Panel -->
+            <div id="partner-profit-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>GST Partner Profit Share Report</h1>
+                        <p>Partner's internal operating margins and direct distributor vendor costs.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Vendor Base Cost</th>
+                                <th>Customer Sell Base</th>
+                                <th>Partner Profit Margin</th>
+                                <th>Vendor GST Position</th>
+                            </tr>
+                        </thead>
+                        <tbody id="partner-profit-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Monthly Reconciliation Tab Panel -->
+            <div id="monthly-recon-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>Monthly Reconciliation Summary</h1>
+                        <p>Dynamic group-by month summaries for tax compliance and cash reporting.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Total Sales (Base)</th>
+                                <th>Total GST Charged</th>
+                                <th>Gross Reseller Profit</th>
+                                <th>Pending GST Credits</th>
+                                <th>Total TDS Deducted</th>
+                                <th>Pending partner settlement</th>
+                                <th>Total Cash Realized</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-recon-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Instructions & Backup Panel -->
+            <div id="instructions-panel" class="tab-panel">
+                <header class="header-panel">
+                    <div class="header-title">
+                        <h1>Database Administration & Instructions</h1>
+                        <p>Backup dashboard states locally or configure clean slate datasets.</p>
+                    </div>
+                </header>
+
+                <div class="panel-card" style="margin-bottom: 24px;">
+                    <h3 class="panel-title">Active Database Control</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                        The application automatically updates your local browser session and persists order changes. Use these tools to back up your data or restart from scratch.
+                    </p>
+                    <div class="db-controls-container">
+                        <button class="btn btn-secondary" id="btn-export-json">💾 Export Database (.JSON)</button>
+                        <button class="btn btn-secondary" id="btn-import-json">📤 Import Database (.JSON)</button>
+                        <input type="file" id="import-file-input" style="display: none;" accept=".json">
+                        <button class="btn btn-danger" id="btn-reset-db">⚠ Reset to Sample Data</button>
+                    </div>
+                </div>
+
+                <div class="panel-card instruction-box">
+                    <h3 class="panel-title" style="color: var(--accent-gold);">Business Rules & Operational Flow</h3>
+                    
+                    <h3>About the model</h3>
+                    <p>
+                        We operate as an M365 Reseller. The customer purchases through our GST Partner (who issues the invoice to utilize input tax credit channels). The GST Partner pays vendor cost to distributor, and we share margins according to agreed operational prices.
+                    </p>
+
+                    <h3>Automated Ledger Rules</h3>
+                    <ul>
+                        <li><strong>Gross Profit:</strong> Sale Price minus Vendor Cost.</li>
+                        <li><strong>TDS Hold (10%):</strong> Automatically held until next Financial Year.</li>
+                        <li><strong>GST Credit Hold:</strong> Calculated from Vendor GST inputs and updated inside the GST Credit ledger.</li>
+                        <li><strong>Immediate Realized Profit:</strong> Net operational payout received on day-1.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Add/Edit Order & Products Modal Dialog -->
+    <div class="modal-overlay" id="order-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Order & Products</h2>
+                <button class="modal-close" id="modal-close-btn">&times;</button>
+            </div>
+            <form id="order-form">
+                <div class="modal-body">
+                    <!-- General Details -->
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="order-id-input">Order ID</label>
+                            <input type="text" id="order-id-input" required placeholder="e.g., ORD-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="order-date-input">Order Date</label>
+                            <input type="date" id="order-date-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-name-input">Customer Name</label>
+                            <input type="text" id="customer-name-input" required placeholder="e.g., Maya Marine">
+                        </div>
+                        <div class="form-group">
+                            <label for="payment-status-input">Payment Status</label>
+                            <select id="payment-status-input">
+                                <option value="Paid">Paid</option>
+                                <option value="Unpaid">Unpaid</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="settlement-status-input">Partner Settlement Status</label>
+                            <select id="settlement-status-input">
+                                <option value="Pending">Pending</option>
+                                <option value="Partially Settled">Partially Settled</option>
+                                <option value="Settled">Settled</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="notes-input">Notes</label>
+                            <input type="text" id="notes-input" placeholder="Additional details...">
+                        </div>
+                    </div>
+
+                    <!-- Products Builder -->
+                    <div class="line-items-builder">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h3 style="font-size: 15px; font-weight: 600; color: white;">Order Products / Services</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-add-line-item">+ Add Line Item</button>
+                        </div>
+                        
+                        <div id="modal-line-items-container">
+                            <!-- Dynamic product inputs appear here -->
+                        </div>
+                    </div>
+
+                    <!-- Ledger Updates (Optional overrides inside Order form) -->
+                    <div class="line-items-builder" style="margin-top: 15px; padding-top: 15px;">
+                        <h3 style="font-size: 15px; font-weight: 600; color: white; margin-bottom: 12px;">Ledgers & Payout Reconciliation</h3>
+                        
+                        <div class="form-grid">
+                            <!-- GST Credit Ledger overrides -->
+                            <div class="form-group">
+                                <label for="gst-month-input">GST Return Month</label>
+                                <input type="text" id="gst-month-input" placeholder="e.g., May 2026">
+                            </div>
+                            <div class="form-group">
+                                <label for="gst-rec-amount-input">GST Credit Received (₹)</label>
+                                <input type="number" id="gst-rec-amount-input" value="0" min="0" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label for="gst-rec-date-input">GST Credit Realized Date</label>
+                                <input type="date" id="gst-rec-date-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="gst-status-input">GST Ledger Status</label>
+                                <select id="gst-status-input">
+                                    <option value="Pending">Pending</option>
+                                    <option value="Received">Received</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="gst-expected-date-input">Expected GST Credit Date</label>
+                                <input type="date" id="gst-expected-date-input">
+                            </div>
+
+                            <!-- TDS Ledger overrides -->
+                            <div class="form-group">
+                                <label for="tds-fy-input">TDS Financial Year</label>
+                                <input type="text" id="tds-fy-input" placeholder="e.g., 2026-27">
+                            </div>
+                            <div class="form-group">
+                                <label for="tds-rec-amount-input">TDS Recovered (ITR) (₹)</label>
+                                <input type="number" id="tds-rec-amount-input" value="0" min="0" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label for="tds-cert-input">TDS Certificate Received</label>
+                                <select id="tds-cert-input">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tds-status-input">TDS Status</label>
+                                <select id="tds-status-input">
+                                    <option value="Pending">Pending</option>
+                                    <option value="Recovered">Recovered</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tds-expected-date-input">Expected TDS Recovery Date</label>
+                                <input type="date" id="tds-expected-date-input">
+                            </div>
+
+                            <!-- Partner Payout Settlements -->
+                            <div class="form-group">
+                                <label for="set-initial-input">Initial Partner Payout Received (₹)</label>
+                                <input type="number" id="set-initial-input" value="0" min="0" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-gst-input">GST Payout Received (₹)</label>
+                                <input type="number" id="set-gst-input" value="0" min="0" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-tds-input">TDS Payout Received (₹)</label>
+                                <input type="number" id="set-tds-input" value="0" min="0" step="any">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-order">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settlement Payout Modal -->
+    <div class="modal-overlay" id="settlement-modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>Record Settlement Payout</h2>
+                <button class="modal-close" onclick="closeSettlementModal()">&times;</button>
+            </div>
+            <form id="settlement-form">
+                <input type="hidden" id="settlement-order-id">
+                <div class="modal-body">
+                    <div style="margin-bottom: 16px;">
+                        <span style="color: var(--text-secondary); font-size: 13px;">Order:</span>
+                        <strong id="settlement-order-label" style="color: white; font-size: 15px; margin-left: 8px;">ORD-000</strong>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="payout-initial-input">Initial Partner Payout Received (₹)</label>
+                        <input type="number" id="payout-initial-input" min="0" step="any" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="payout-gst-input">GST Payout Received (₹)</label>
+                        <input type="number" id="payout-gst-input" min="0" step="any" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="payout-tds-input">TDS Payout Received (₹)</label>
+                        <input type="number" id="payout-tds-input" min="0" step="any" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeSettlementModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Payout</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Email Copy Modal -->
+    <div class="modal-overlay" id="email-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>📧 Generic Email Copy Template</h2>
+                <button class="modal-close" onclick="closeEmailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="email-subject" style="font-weight: 600; color: var(--text-primary);">Email Subject</label>
+                    <div style="display: flex; gap: 8px; margin-top: 4px;">
+                        <input type="text" id="email-subject" readonly style="flex-grow: 1; background: var(--bg-primary); color: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; font-size: 14px;">
+                        <button type="button" class="btn btn-secondary" onclick="copyTextToClipboard('email-subject', this)" style="min-width: 100px;">Copy</button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="email-body" style="font-weight: 600; color: var(--text-primary);">Email Body</label>
+                    <textarea id="email-body" readonly rows="12" style="width: 100%; margin-top: 4px; background: var(--bg-primary); color: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-size: 13px; font-family: monospace; resize: vertical; line-height: 1.6; box-sizing: border-box;"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-primary" onclick="copyTextToClipboard('email-body', this)">📋 Copy Email Body</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEmailModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>

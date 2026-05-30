@@ -1,0 +1,194 @@
+{
+  "orders": [
+    {
+      "orderId": "ORD-001",
+      "orderDate": "2026-05-28",
+      "customerName": "MMAL",
+      "paymentStatus": "Paid",
+      "settlementStatus": "Partially Settled",
+      "notes": "",
+      "lineItems": [
+        {
+          "productName": "M365 License",
+          "quantity": 31,
+          "customerSellPrice": 1740,
+          "customerGstPercent": 18,
+          "vendorPrice": 1400,
+          "partnerMargin": 150,
+          "tdsPercent": 10,
+          "vendorGstPercent": 18
+        },
+        {
+          "productName": "M365 Supprt",
+          "quantity": 31,
+          "customerSellPrice": 550,
+          "customerGstPercent": 18,
+          "vendorPrice": 0,
+          "partnerMargin": 0,
+          "tdsPercent": 10,
+          "vendorGstPercent": 18
+        },
+        {
+          "productName": "M365 Migratuion",
+          "quantity": 8,
+          "customerSellPrice": 1570,
+          "customerGstPercent": 18,
+          "vendorPrice": 150,
+          "partnerMargin": 150,
+          "tdsPercent": 10,
+          "vendorGstPercent": 18
+        }
+      ],
+      "gstLedger": {
+        "returnMonth": "June 2026",
+        "receivedDate": "2026-05-28",
+        "amountReceived": 0,
+        "status": "Pending"
+      },
+      "tdsLedger": {
+        "financialYear": "2026-27",
+        "certificateReceived": "No",
+        "recovered": 0,
+        "recoveryStatus": "Pending"
+      },
+      "settlement": {
+        "initialReceived": 16717,
+        "gstReceived": 0,
+        "tdsReceived": 0
+      }
+    },
+    {
+      "orderId": "ORD-002",
+      "orderDate": "2026-05-28",
+      "customerName": "MMAL",
+      "paymentStatus": "Paid",
+      "settlementStatus": "Pending",
+      "notes": "",
+      "lineItems": [
+        {
+          "productName": "M365 License",
+          "quantity": 9,
+          "customerSellPrice": 1740,
+          "customerGstPercent": 18,
+          "vendorPrice": 1400,
+          "partnerMargin": 150,
+          "tdsPercent": 10,
+          "vendorGstPercent": 18
+        },
+        {
+          "productName": "M365 Suport",
+          "quantity": 9,
+          "customerSellPrice": 550,
+          "customerGstPercent": 18,
+          "vendorPrice": 0,
+          "partnerMargin": 0,
+          "tdsPercent": 10,
+          "vendorGstPercent": 18
+        }
+      ],
+      "gstLedger": {
+        "returnMonth": "June 2026",
+        "receivedDate": "2026-05-28",
+        "amountReceived": 0,
+        "status": "Pending"
+      },
+      "tdsLedger": {
+        "financialYear": "2026-27",
+        "certificateReceived": "No",
+        "recovered": 0,
+        "recoveryStatus": "Pending"
+      },
+      "settlement": {
+        "initialReceived": 0,
+        "gstReceived": 0,
+        "tdsReceived": 0
+      }
+    },
+    {
+      "orderId": "ORD-003",
+      "orderDate": "2026-05-28",
+      "customerName": "ShoreSafe",
+      "paymentStatus": "Paid",
+      "settlementStatus": "Pending",
+      "notes": "",
+      "lineItems": [
+        {
+          "productName": "M365 License",
+          "quantity": 5,
+          "customerSellPrice": 1740,
+          "customerGstPercent": 18,
+          "vendorPrice": 1400,
+          "partnerMargin": 150,
+          "tdsPercent": 0,
+          "vendorGstPercent": 18
+        },
+        {
+          "productName": "Support",
+          "quantity": 5,
+          "customerSellPrice": 450,
+          "customerGstPercent": 18,
+          "vendorPrice": 0,
+          "partnerMargin": 0,
+          "tdsPercent": 0,
+          "vendorGstPercent": 18
+        }
+      ],
+      "gstLedger": {
+        "returnMonth": "June-2026",
+        "receivedDate": "2026-05-28",
+        "amountReceived": 0,
+        "status": "Pending"
+      },
+      "tdsLedger": {
+        "financialYear": "",
+        "certificateReceived": "N/A",
+        "recovered": 0,
+        "recoveryStatus": "N/A"
+      },
+      "settlement": {
+        "initialReceived": 0,
+        "gstReceived": 0,
+        "tdsReceived": 0
+      }
+    },
+    {
+      "orderId": "ORD-004",
+      "orderDate": "2026-05-30",
+      "customerName": "GST Test Corp",
+      "paymentStatus": "Paid",
+      "settlementStatus": "Pending",
+      "notes": "Testing GST Utilizable Credits & Expected Date Countdown alerts",
+      "lineItems": [
+        {
+          "productName": "M365 License A",
+          "quantity": 1,
+          "customerSellPrice": 10000.0,
+          "customerGstPercent": 18.0,
+          "vendorPrice": 5000.0,
+          "partnerMargin": 1500.0,
+          "tdsPercent": 10.0,
+          "vendorGstPercent": 18.0
+        }
+      ],
+      "gstLedger": {
+        "returnMonth": "June 2026",
+        "receivedDate": "",
+        "amountReceived": 0.0,
+        "status": "Pending",
+        "expectedDate": "2026-05-31"
+      },
+      "tdsLedger": {
+        "financialYear": "2026-27",
+        "certificateReceived": "No",
+        "recovered": 0.0,
+        "recoveryStatus": "Pending",
+        "expectedDate": "2026-06-01"
+      },
+      "settlement": {
+        "initialReceived": 0.0,
+        "gstReceived": 0.0,
+        "tdsReceived": 0.0
+      }
+    }
+  ]
+}
