@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>M365 GST Partner Reseller Profit Tracker</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=1.2.0">
 </head>
 <body>
     <!-- Password Lock Overlay -->
@@ -334,10 +334,12 @@
                                 <th>Vendor Base</th>
                                 <th>Vendor GST</th>
                                 <th>Vendor Total</th>
-                                <th>Gross Profit</th>
+                                <th>Net Profit (Base)</th>
                                 <th>TDS (10%)</th>
-                                <th>GST Hold</th>
+                                <th>GST Setoff</th>
                                 <th>Immediate Realized</th>
+                                <th>Gross Profit (Total Payout)</th>
+                                <th>Received Payment</th>
                                 <th>Future Recovery</th>
                                 <th>Payment</th>
                                 <th>Settlement</th>
@@ -372,7 +374,8 @@
                                 <th>Partner Price (Our Cost)</th>
                                 <th>Vendor Price</th>
                                 <th>Vendor GST (18%)</th>
-                                <th>Our Profit</th>
+                                <th>Net Profit (Base)</th>
+                                <th>Gross Profit (Total)</th>
                                 <th>Partner Profit</th>
                             </tr>
                         </thead>
@@ -458,12 +461,12 @@
                                 <th>Actions</th>
                                 <th>Order ID</th>
                                 <th>Customer</th>
-                                <th>Our Gross Profit</th>
+                                <th>Our Gross Profit (Total)</th>
                                 <th>Initial Payout Received</th>
                                 <th>GST Recovery Received</th>
                                 <th>TDS Share Received</th>
-                                <th>Total Received Till Date</th>
-                                <th>Remaining Pending</th>
+                                <th>Total Received (Partner)</th>
+                                <th>Remaining Pending (incl. TDS)</th>
                                 <th>Reconciliation Status</th>
                             </tr>
                         </thead>
@@ -803,6 +806,6 @@
     </div>
 
     <!-- Scripts -->
-    <script src="app.js"></script>
+    <script src="app.js?v=1.2.0"></script>
 </body>
 </html>

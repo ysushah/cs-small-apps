@@ -49,17 +49,34 @@ function calculateOrderDetails(order) {
     const totalInvoiceValue = totalSaleBase + totalGst;
     const vendorTotalCost = totalVendorBase + totalVendorGst;
     const gstHold = totalVendorGst;
-    
-    // Realized Profit = Gross Profit - TDS - GST Hold
-    const immediateRealizedProfit = grossProfit - tdsAmount - gstHold;
-    const futureRecoverableProfit = tdsAmount + gstHold;
+
+    // GST setoff is considered our profit, so total claim value is Gross Profit + GST Hold
+    const totalExpectedProfit = grossProfit + gstHold;
 
     // Reconciliation values from settlement
     const initialReceived = order.settlement?.initialReceived || 0;
     const gstReceived = order.settlement?.gstReceived || 0;
     const tdsReceived = order.settlement?.tdsReceived || 0;
-    const totalReceived = initialReceived + gstReceived + tdsReceived;
-    const remainingPending = grossProfit - totalReceived;
+
+    const isGstPaid = order.gstLedger?.status === 'Received';
+    // Partner Payouts: Partner Due = Gross Profit + gstHold - tdsAmount
+    // Note: Partner does not pay TDS, TDS is recovered from government.
+    const partnerDue = grossProfit + gstHold - tdsAmount;
+    
+    // Calculate the actual GST hold amount that was deducted from the initial payout on Day-1
+    const gstHoldDeducted = Math.max(0, (grossProfit - tdsAmount) - initialReceived);
+    
+    // When GST return is received, the GST Hold is automatically paid/released by the partner.
+    const partnerPaid = initialReceived + gstReceived + (isGstPaid ? gstHoldDeducted : 0);
+    const partnerPending = partnerDue - partnerPaid;
+
+    const tdsPending = tdsAmount - tdsReceived;
+    const totalReceived = initialReceived + gstReceived + tdsReceived + (isGstPaid ? gstHoldDeducted : 0);
+    const remainingPending = partnerPending + tdsPending;
+
+    // Realized Profit = Gross Profit - TDS
+    const immediateRealizedProfit = grossProfit - tdsAmount;
+    const futureRecoverableProfit = Math.max(0, totalExpectedProfit - totalReceived);
 
     return {
         totalSaleBase,
@@ -75,6 +92,11 @@ function calculateOrderDetails(order) {
         immediateRealizedProfit,
         futureRecoverableProfit,
         totalReceived,
+        totalExpectedProfit,
+        partnerDue,
+        partnerPaid,
+        partnerPending,
+        tdsPending,
         remainingPending
     };
 }
@@ -664,10 +686,11 @@ function renderDashboard() {
         const calc = calculateOrderDetails(o);
         totalSalesBase += calc.totalSaleBase;
         totalSales += calc.totalInvoiceValue;
-        grossProfit += calc.grossProfit;
+        grossProfit += calc.totalExpectedProfit;
         realizedProfit += calc.totalReceived; // Actual money landed
         immediateProfit += calc.immediateRealizedProfit;
         partnerMargin += calc.partnerMargin;
+        totalReceivable += calc.remainingPending;
         
         // Pending recovery calculations
         // GST hold pending
@@ -709,8 +732,6 @@ function renderDashboard() {
             }
         }
     });
-
-    totalReceivable = grossProfit - realizedProfit;
 
     document.getElementById('dash-total-sales-base').innerText = formatCurrency(totalSalesBase);
     document.getElementById('dash-total-sales').innerText = formatCurrency(totalSales);
@@ -773,15 +794,15 @@ function renderOrderBook() {
     }
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="19" style="text-align: center; color: var(--text-muted); padding: 30px;">No matching orders found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="22" style="text-align: center; color: var(--text-muted); padding: 30px;">No matching orders found.</td></tr>`;
         return;
     }
 
     // Totals accumulation variables
     let sumSaleBase = 0, sumGstAmount = 0, sumInvoiceValue = 0;
     let sumVendorBase = 0, sumVendorGst = 0, sumVendorTotal = 0;
-    let sumGrossProfit = 0, sumTdsAmount = 0, sumGstHold = 0;
-    let sumRealized = 0, sumFuture = 0;
+    let sumNetProfitBase = 0, sumTdsAmount = 0, sumGstHold = 0;
+    let sumRealized = 0, sumGrossProfitTotal = 0, sumReceivedTotal = 0, sumFuture = 0;
 
     filtered.forEach(o => {
         const calc = calculateOrderDetails(o);
@@ -792,10 +813,12 @@ function renderOrderBook() {
         sumVendorBase += calc.totalVendorBase;
         sumVendorGst += calc.totalVendorGst;
         sumVendorTotal += calc.vendorTotalCost;
-        sumGrossProfit += calc.grossProfit;
+        sumNetProfitBase += calc.grossProfit;
         sumTdsAmount += calc.tdsAmount;
         sumGstHold += calc.gstHold;
         sumRealized += calc.immediateRealizedProfit;
+        sumGrossProfitTotal += calc.totalExpectedProfit;
+        sumReceivedTotal += calc.totalReceived;
         sumFuture += calc.futureRecoverableProfit;
 
         // Categorize categories dynamically
@@ -822,10 +845,12 @@ function renderOrderBook() {
             <td>${formatCurrency(calc.totalVendorBase)}</td>
             <td>${formatCurrency(calc.totalVendorGst)}</td>
             <td>${formatCurrency(calc.vendorTotalCost)}</td>
-            <td style="color: var(--success); font-weight: 600;">${formatCurrency(calc.grossProfit)}</td>
+            <td style="color: var(--success); font-weight: 500;">${formatCurrency(calc.grossProfit)}</td>
             <td>${formatCurrency(calc.tdsAmount)}</td>
             <td>${formatCurrency(calc.gstHold)}</td>
             <td style="color: var(--info);">${formatCurrency(calc.immediateRealizedProfit)}</td>
+            <td style="color: var(--success); font-weight: 600;">${formatCurrency(calc.totalExpectedProfit)}</td>
+            <td style="color: var(--info); font-weight: 500;">${formatCurrency(calc.totalReceived)}</td>
             <td>${formatCurrency(calc.futureRecoverableProfit)}</td>
             <td><span class="badge ${o.paymentStatus === 'Paid' ? 'badge-success' : 'badge-warning'}">${o.paymentStatus}</span></td>
             <td><span class="badge ${o.settlementStatus === 'Settled' ? 'badge-success' : (o.settlementStatus === 'Partially Settled' ? 'badge-warning' : 'badge-danger')}">${o.settlementStatus}</span></td>
@@ -850,10 +875,12 @@ function renderOrderBook() {
         <td>${formatCurrency(sumVendorBase)}</td>
         <td>${formatCurrency(sumVendorGst)}</td>
         <td>${formatCurrency(sumVendorTotal)}</td>
-        <td style="color: var(--success);">${formatCurrency(sumGrossProfit)}</td>
+        <td style="color: var(--success);">${formatCurrency(sumNetProfitBase)}</td>
         <td>${formatCurrency(sumTdsAmount)}</td>
         <td>${formatCurrency(sumGstHold)}</td>
         <td style="color: var(--info);">${formatCurrency(sumRealized)}</td>
+        <td style="color: var(--success); font-weight: bold;">${formatCurrency(sumGrossProfitTotal)}</td>
+        <td style="color: var(--info); font-weight: bold;">${formatCurrency(sumReceivedTotal)}</td>
         <td>${formatCurrency(sumFuture)}</td>
         <td></td>
         <td></td>
@@ -867,7 +894,7 @@ function renderProductLineItems() {
     const tbody = document.getElementById('line-items-body');
     tbody.innerHTML = '';
 
-    let sumQty = 0, sumOurProfit = 0, sumPartnerProfit = 0;
+    let sumQty = 0, sumNetProfitBase = 0, sumGrossProfitTotal = 0, sumPartnerProfit = 0;
 
     database.orders.forEach(o => {
         o.lineItems.forEach(item => {
@@ -878,13 +905,22 @@ function renderProductLineItems() {
             // Calculate GST Partner Price dynamically as Vendor Price + Partner Margin
             const gstPartnerPrice = (item.vendorPrice || 0) + (item.partnerMargin || 0);
             
-            // Our Profit: (Sell Price - gstPartnerPrice) * Qty
+            // Our Profit (Base): (Sell Price - gstPartnerPrice) * Qty
             const itemOurProfit = (item.customerSellPrice - gstPartnerPrice) * item.quantity;
+            
+            // Vendor GST (GST Setoff) for this item
+            const vendGstPct = item.vendorGstPercent !== undefined ? item.vendorGstPercent : 18;
+            const itemVendorGst = (item.vendorPrice || 0) * item.quantity * (vendGstPct / 100);
+            
+            // Gross Profit (Total): Net Profit (Base) + GST Setoff
+            const itemGrossProfitTotal = itemOurProfit + itemVendorGst;
+            
             // Partner Profit: partnerMargin * Qty
             const itemPartnerProfit = (item.partnerMargin || 0) * item.quantity;
 
             sumQty += item.quantity;
-            sumOurProfit += itemOurProfit;
+            sumNetProfitBase += itemOurProfit;
+            sumGrossProfitTotal += itemGrossProfitTotal;
             sumPartnerProfit += itemPartnerProfit;
 
             const tr = document.createElement('tr');
@@ -897,8 +933,9 @@ function renderProductLineItems() {
                 <td>${formatCurrency(itemGst)}</td>
                 <td>${formatCurrency(gstPartnerPrice)}</td>
                 <td>${formatCurrency(item.vendorPrice)}</td>
-                <td>${formatCurrency(item.vendorPrice * ((item.vendorGstPercent !== undefined ? item.vendorGstPercent : 18) / 100))}</td>
+                <td>${formatCurrency(item.vendorPrice * (vendGstPct / 100))}</td>
                 <td style="color: var(--success); font-weight: 500;">${formatCurrency(itemOurProfit)}</td>
+                <td style="color: var(--success); font-weight: 600;">${formatCurrency(itemGrossProfitTotal)}</td>
                 <td style="color: var(--accent-gold);">${formatCurrency(itemPartnerProfit)}</td>
             `;
             tbody.appendChild(tr);
@@ -918,7 +955,8 @@ function renderProductLineItems() {
         <td></td>
         <td></td>
         <td></td>
-        <td style="color: var(--success);">${formatCurrency(sumOurProfit)}</td>
+        <td style="color: var(--success);">${formatCurrency(sumNetProfitBase)}</td>
+        <td style="color: var(--success); font-weight: bold;">${formatCurrency(sumGrossProfitTotal)}</td>
         <td style="color: var(--accent-gold);">${formatCurrency(sumPartnerProfit)}</td>
     `;
     tbody.appendChild(tfoot);
@@ -1045,11 +1083,11 @@ function renderPartnerSettlement() {
     database.orders.forEach(o => {
         const calc = calculateOrderDetails(o);
 
-        sumGross += calc.grossProfit;
+        sumGross += calc.totalExpectedProfit;
         sumInit += o.settlement?.initialReceived || 0;
         sumGst += o.settlement?.gstReceived || 0;
         sumTds += o.settlement?.tdsReceived || 0;
-        sumTotalRec += calc.totalReceived;
+        sumTotalRec += calc.partnerPaid;
         sumPending += calc.remainingPending;
 
         const tr = document.createElement('tr');
@@ -1059,11 +1097,11 @@ function renderPartnerSettlement() {
             </td>
             <td><strong>${o.orderId}</strong></td>
             <td>${o.customerName}</td>
-            <td style="color: var(--success); font-weight: 500;">${formatCurrency(calc.grossProfit)}</td>
+            <td style="color: var(--success); font-weight: 500;">${formatCurrency(calc.totalExpectedProfit)}</td>
             <td>${formatCurrency(o.settlement?.initialReceived || 0)}</td>
             <td>${formatCurrency(o.settlement?.gstReceived || 0)}</td>
             <td>${formatCurrency(o.settlement?.tdsReceived || 0)}</td>
-            <td style="font-weight: 600;">${formatCurrency(calc.totalReceived)}</td>
+            <td style="font-weight: 600; color: var(--info);">${formatCurrency(calc.partnerPaid)}</td>
             <td style="color: ${calc.remainingPending > 1 ? 'var(--warning)' : 'var(--success)'}; font-weight: 600;">${formatCurrency(calc.remainingPending)}</td>
             <td><span class="badge ${o.settlementStatus === 'Settled' ? 'badge-success' : (o.settlementStatus === 'Partially Settled' ? 'badge-warning' : 'badge-danger')}">${o.settlementStatus}</span></td>
         `;
@@ -1081,7 +1119,7 @@ function renderPartnerSettlement() {
         <td>${formatCurrency(sumInit)}</td>
         <td>${formatCurrency(sumGst)}</td>
         <td>${formatCurrency(sumTds)}</td>
-        <td><strong>${formatCurrency(sumTotalRec)}</strong></td>
+        <td style="color: var(--info);"><strong>${formatCurrency(sumTotalRec)}</strong></td>
         <td style="color: var(--warning);">${formatCurrency(sumPending)}</td>
         <td></td>
     `;
@@ -1107,12 +1145,12 @@ function renderOurProfitReport() {
         const lockedProfit = lockedGst + lockedTds;
 
         // Pending recovery = Remaining pending settlement from partner
-        const pendingRecovery = calc.remainingPending;
+        const pendingRecovery = calc.partnerPending;
 
-        // Final Net Profit = Gross Profit (eventually completely ours once all stages complete)
-        const netProfit = calc.grossProfit;
+        // Final Net Profit = Gross Profit + GST Hold (eventually completely ours once all stages complete)
+        const netProfit = calc.totalExpectedProfit;
 
-        totalGross += calc.grossProfit;
+        totalGross += calc.totalExpectedProfit;
         totalRealized += calc.immediateRealizedProfit;
         totalLocked += lockedProfit;
         totalPending += pendingRecovery;
@@ -1122,7 +1160,7 @@ function renderOurProfitReport() {
         tr.innerHTML = `
             <td><strong>${o.orderId}</strong></td>
             <td>${o.customerName}</td>
-            <td style="color: var(--success);">${formatCurrency(calc.grossProfit)}</td>
+            <td style="color: var(--success);">${formatCurrency(calc.totalExpectedProfit)}</td>
             <td style="color: var(--info);">${formatCurrency(calc.immediateRealizedProfit)}</td>
             <td style="color: var(--warning);">${formatCurrency(lockedProfit)}</td>
             <td style="color: var(--danger);">${formatCurrency(pendingRecovery)}</td>
@@ -1217,7 +1255,7 @@ function renderMonthlyReconciliation() {
 
         group.sales += calc.totalSaleBase;
         group.gst += calc.totalGst;
-        group.profit += calc.grossProfit;
+        group.profit += calc.totalExpectedProfit;
         
         // Locked GST if ledger status is not 'Received'
         if (o.gstLedger?.status !== 'Received') {
@@ -1225,7 +1263,7 @@ function renderMonthlyReconciliation() {
         }
 
         group.tds += calc.tdsAmount;
-        group.pendingRecovery += calc.remainingPending;
+        group.pendingRecovery += calc.partnerPending;
         group.realized += calc.totalReceived;
     });
 
@@ -1288,7 +1326,7 @@ document.getElementById('settlement-form').addEventListener('submit', function(e
         const calc = calculateOrderDetails(order);
         
         // Auto update GST return status in ledger
-        if (order.settlement.gstReceived >= calc.gstHold && calc.gstHold > 0) {
+        if (order.settlement.gstReceived >= (calc.gstHold - 50) && calc.gstHold > 0) {
             if (!order.gstLedger) order.gstLedger = {};
             order.gstLedger.status = 'Received';
             order.gstLedger.amountReceived = order.settlement.gstReceived;
@@ -1317,9 +1355,9 @@ document.getElementById('settlement-form').addEventListener('submit', function(e
 
         // Auto update Partner Settlement Status
         const newCalc = calculateOrderDetails(order);
-        if (newCalc.remainingPending <= 1) {
+        if (newCalc.partnerPending <= 1) {
             order.settlementStatus = 'Settled';
-        } else if (order.settlement.initialReceived > 0 || order.settlement.gstReceived > 0 || order.settlement.tdsReceived > 0) {
+        } else if (order.settlement.initialReceived > 0 || order.settlement.gstReceived > 0) {
             order.settlementStatus = 'Partially Settled';
         } else {
             order.settlementStatus = 'Pending';
@@ -1393,6 +1431,7 @@ function generateAndPrintStatement(orders, mode = 'internal') {
     let totalGstHold = 0;
     let totalUtilizableGst = 0;
     let totalPendingInitialPayout = 0;
+    let totalPendingGst = 0;
 
     const orderRowsHtml = orders.map(o => {
         const calc = calculateOrderDetails(o);
@@ -1403,7 +1442,7 @@ function generateAndPrintStatement(orders, mode = 'internal') {
         totalVendorBase += calc.totalVendorBase;
         totalVendorGst += calc.totalVendorGst;
         totalVendorCost += calc.vendorTotalCost;
-        totalGrossProfit += calc.grossProfit;
+        totalGrossProfit += calc.totalExpectedProfit;
         totalPartnerMargin += calc.partnerMargin;
         
         const initRec = o.settlement?.initialReceived || 0;
@@ -1414,10 +1453,13 @@ function generateAndPrintStatement(orders, mode = 'internal') {
         totalGstReceived += gstRec;
         totalTdsReceived += tdsRec;
         totalReceived += calc.totalReceived;
-        totalOutstanding += calc.remainingPending;
+        totalOutstanding += calc.partnerPending;
         
         totalTdsAmount += calc.tdsAmount;
         totalGstHold += calc.gstHold;
+        
+        const isGstPaid = o.gstLedger?.status === 'Received';
+        totalPendingGst += (isGstPaid ? 0 : calc.gstHold) + (calc.gstHold - gstRec);
         
         // Initial Payout pending: (Immediate expected profit - Initial payouts received)
         const orderPendingInitial = Math.max(0, calc.immediateRealizedProfit - initRec);
@@ -1434,11 +1476,11 @@ function generateAndPrintStatement(orders, mode = 'internal') {
                     <td>${o.orderDate}</td>
                     <td>${o.customerName}</td>
                     <td align="right">${formatCurrency(calc.totalInvoiceValue)}</td>
-                    <td align="right" style="color: #16a34a; font-weight: 600;">${formatCurrency(calc.grossProfit)}</td>
+                    <td align="right">${formatCurrency(calc.totalExpectedProfit)}</td>
                     <td align="right">${formatCurrency(initRec)}</td>
                     <td align="right">${formatCurrency(gstRec)}</td>
                     <td align="right">${formatCurrency(tdsRec)}</td>
-                    <td align="right" style="font-weight: bold; color: ${calc.remainingPending > 1 ? '#d97706' : '#16a34a'};">${formatCurrency(calc.remainingPending)}</td>
+                    <td align="right" style="font-weight: bold; color: ${calc.partnerPending > 1 ? '#d97706' : '#16a34a'};">${formatCurrency(calc.partnerPending)}</td>
                 </tr>
             `;
         } else {
@@ -1452,7 +1494,7 @@ function generateAndPrintStatement(orders, mode = 'internal') {
                     <td align="right">${formatCurrency(calc.vendorTotalCost)}</td>
                     <td align="right" style="color: #6366f1; font-weight: 500;">${formatCurrency(calc.partnerMargin)}</td>
                     <td align="right">${formatCurrency(calc.totalReceived)}</td>
-                    <td align="right" style="font-weight: bold; color: ${calc.remainingPending > 1 ? '#d97706' : '#16a34a'};">${formatCurrency(calc.remainingPending)}</td>
+                    <td align="right" style="font-weight: bold; color: ${calc.partnerPending > 1 ? '#d97706' : '#16a34a'};">${formatCurrency(calc.partnerPending)}</td>
                 </tr>
             `;
         }
@@ -1800,7 +1842,7 @@ function generateAndPrintStatement(orders, mode = 'internal') {
         </div>
         <div class="summary-card" style="border-left: 4px solid #3b82f6; background: #eff6ff; border-top: 1px solid #bfdbfe; border-right: 1px solid #bfdbfe; border-bottom: 1px solid #bfdbfe;">
             <div class="card-label" style="color: #2563eb;">Pending GST Recovery (Holds)</div>
-            <div class="card-value" style="color: #1d4ed8;">${formatCurrency(totalGstHold - totalGstReceived)}</div>
+            <div class="card-value" style="color: #1d4ed8;">${formatCurrency(totalPendingGst)}</div>
         </div>
         <div class="summary-card" style="border-left: 4px solid #8b5cf6; background: #f5f3ff; border-top: 1px solid #ddd6fe; border-right: 1px solid #ddd6fe; border-bottom: 1px solid #ddd6fe;">
             <div class="card-label" style="color: #7c3aed;">Pending TDS Recovery</div>
@@ -1871,6 +1913,7 @@ window.generateEmailForSelected = function() {
     let totalTdsAmount = 0;
     let totalTdsReceived = 0;
     let totalUtilizableGst = 0;
+    let totalPendingGst = 0;
     
     selectedOrders.forEach(o => {
         const calc = calculateOrderDetails(o);
@@ -1879,7 +1922,7 @@ window.generateEmailForSelected = function() {
         totalVendorCost += calc.vendorTotalCost;
         totalPartnerMargin += calc.partnerMargin;
         totalReceived += calc.totalReceived;
-        totalOutstanding += calc.remainingPending;
+        totalOutstanding += calc.partnerPending;
         
         const initRec = o.settlement?.initialReceived || 0;
         const gstRec = o.settlement?.gstReceived || 0;
@@ -1889,6 +1932,9 @@ window.generateEmailForSelected = function() {
         totalTdsReceived += tdsRec;
         totalTdsAmount += calc.tdsAmount;
         totalGstHold += calc.gstHold;
+        
+        const isGstPaid = o.gstLedger?.status === 'Received';
+        totalPendingGst += (isGstPaid ? 0 : calc.gstHold) + (calc.gstHold - gstRec);
         
         const orderPendingInitial = Math.max(0, calc.immediateRealizedProfit - initRec);
         totalPendingInitialPayout += orderPendingInitial;
@@ -1915,7 +1961,7 @@ Here is a summary of the financial details for your verification:
 Outstanding Pending Balances (Due from ${partnerName} to codescreen.in):
 ----------------------------------------------------------------------
 1. Pending Initial Payout (Day-1 Cash): ${formatCurrency(totalPendingInitialPayout)}
-2. Pending GST Recovery (Holds): ${formatCurrency(totalGstHold - totalGstReceived)}
+2. Pending GST Recovery (Holds): ${formatCurrency(totalPendingGst)}
 3. Pending TDS Recovery: ${formatCurrency(totalTdsAmount - totalTdsReceived)}
 ----------------------------------------------------------------------
 Utilizable GST Credit (sitting with partner): ${formatCurrency(totalUtilizableGst)}

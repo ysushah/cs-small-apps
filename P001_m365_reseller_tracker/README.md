@@ -70,7 +70,9 @@ The application operates on specific reseller rules tailored for Indian business
 
 #### 6. Settlement Reconciliation
 - **Total Received Till Date** = Initial Partner Payouts + GST Recoveries + TDS Recoveries
-- **Remaining Pending (Receivables)** = **Gross Profit (Ours)** - **Total Received Till Date**
+- **Total Expected Payout (Our Profit Share)** = **Gross Profit (Ours)** + **GST Credit Hold (Setoff)**
+  - *Note*: GST setoff is considered our profit under this billing model.
+- **Remaining Pending (Receivables)** = **Total Expected Payout (Our Profit Share)** - **Total Received Till Date**
 
 #### 7. Recovery Countdown Alerts
 - For pending GST or TDS recovery where an `Expected Date` is set:
